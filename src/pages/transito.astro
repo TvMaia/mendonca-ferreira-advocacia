@@ -1,0 +1,381 @@
+---
+// Página de conversão de Direito de Trânsito, destino dos anúncios de multa,
+// suspensão e cassação da CNH e Lei Seca. Estrutura própria, no mesmo desenho
+// da /criminal/ (portas por situação, linha do tempo, FAQ).
+// Régua OAB (Provimento 205/2021): sem promessa de resultado ("tirar multa",
+// "salvar a CNH"), sem casos concretos, sem preço como captação.
+import Layout from '../layouts/Layout.astro';
+
+const WA = '5511953545061';
+const TEL = '+5511953545061';
+const TEL_LABEL = '(11) 95354-5061';
+const wa = (texto) => `https://api.whatsapp.com/send?phone=${WA}&text=${encodeURIComponent(texto)}`;
+
+const WA_GERAL = 'Olá, vim pelo site e preciso de orientação sobre um problema com a minha CNH.';
+
+const portas = [
+  {
+    id: 'multa',
+    rotulo: 'Recebi uma multa ou uma notificação de autuação',
+    detalhe: 'Notificação de autuação, notificação de penalidade, multa que você não reconhece ou que vai somar pontos demais.',
+    cta: 'Quero que analisem a multa',
+    msg: 'Recebi uma multa / notificação de trânsito e quero uma análise.',
+    icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  },
+  {
+    id: 'suspensao',
+    rotulo: 'Minha CNH vai ser suspensa ou cassada',
+    detalhe: 'Processo de suspensão por pontos ou por infração, cassação, PPD que não virou CNH definitiva.',
+    cta: 'Preciso de orientação sobre a CNH',
+    msg: 'Recebi notificação de suspensão / cassação da CNH e preciso de orientação.',
+    icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"/><path d="M14 10h4M14 13h3"/>',
+  },
+  {
+    id: 'lei-seca',
+    rotulo: 'Fui parado na Lei Seca',
+    detalhe: 'Bafômetro, recusa ao teste, autuação pelo art. 165 ou 165-A, processo de suspensão de 12 meses.',
+    cta: 'Falar sobre a Lei Seca',
+    msg: 'Fui autuado na Lei Seca e preciso de orientação.',
+    icon: '<path d="M8 3h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 13v6M8.5 21h7"/>',
+  },
+];
+
+const caminho = [
+  {
+    marco: 'Notificação de autuação',
+    texto: 'É o primeiro aviso de que existe um auto de infração. Ela traz a data-limite para a defesa prévia e para indicar o condutor, se não era você ao volante. É a fase em que o auto ainda pode ser atacado antes de virar penalidade.',
+  },
+  {
+    marco: 'Notificação de penalidade',
+    texto: 'Se a defesa prévia não foi apresentada ou foi negada, chega a cobrança da multa. A partir dela corre o prazo do recurso à JARI, que normalmente coincide com o vencimento do boleto.',
+  },
+  {
+    marco: 'Recurso ao CETRAN',
+    texto: 'Negado o recurso pela JARI, ainda cabe recurso à segunda instância. Enquanto houver recurso dentro do prazo, os pontos e a suspensão não são aplicados em definitivo.',
+  },
+  {
+    marco: 'Processo de suspensão ou cassação',
+    texto: 'Quando os pontos estouram o limite ou a infração já prevê suspensão, o Detran abre um processo próprio, com defesa e recursos. Perder um prazo aqui pode significar ficar meses sem dirigir.',
+  },
+];
+
+const verificamos = [
+  { termo: 'Prazos do órgão', traducao: 'Se a notificação foi expedida dentro do prazo legal e se o processo ficou parado por tempo demais.' },
+  { termo: 'Notificação válida', traducao: 'Se o aviso foi enviado ao endereço certo e se há comprovante de envio.' },
+  { termo: 'Contagem de pontos', traducao: 'Infrações que não deveriam pontuar para você, período de 12 meses errado, limite de quem dirige profissionalmente.' },
+  { termo: 'O auto de infração', traducao: 'Placa, veículo, local, enquadramento e os campos que a lei exige que estejam preenchidos.' },
+  { termo: 'Radar e bafômetro', traducao: 'Se o equipamento tinha verificação do Inmetro válida na data e se o procedimento oficial foi seguido.' },
+  { termo: 'Quem autuou', traducao: 'Se o agente e o órgão tinham competência para fiscalizar aquela via e aquela infração.' },
+];
+
+const faq = [
+  {
+    q: 'Vale a pena recorrer de uma multa?',
+    a: 'Depende do que estiver no processo. Há casos com falhas claras de prazo, notificação ou equipamento, e há casos em que o recurso tem pouca chance. A análise serve justamente para dizer qual é o seu, antes de você decidir.',
+  },
+  {
+    q: 'Se eu pagar a multa, ainda posso recorrer?',
+    a: 'Pagar a multa comum não impede o recurso. Mas pagar com o desconto de 40% pelo aplicativo do SNE significa abrir mão da defesa. Fale com o escritório antes de pagar com esse desconto.',
+  },
+  {
+    q: 'Dirijo para trabalhar. Isso muda alguma coisa?',
+    a: 'Pode mudar. Quem exerce atividade remunerada com a CNH tem limite de pontuação diferente, e a dependência do documento para o trabalho, se comprovada, pesa em pedidos urgentes na Justiça.',
+  },
+  {
+    q: 'Recusei o bafômetro. Ainda tem defesa?',
+    a: 'A recusa é infração por si só, mas o auto precisa seguir o procedimento do manual oficial de fiscalização, e há requisitos que muitas vezes não são cumpridos. Só lendo o auto dá para saber.',
+  },
+  {
+    q: 'Preciso ir ao escritório?',
+    a: 'Não. O atendimento pode ser todo pelo WhatsApp, por ligação ou vídeo. Você envia as notificações e o extrato de pontos, e o escritório acompanha o processo pelo portal do Detran como seu procurador, sem precisar da sua senha.',
+  },
+  {
+    q: 'Como funcionam os honorários?',
+    a: 'São definidos conforme o tipo de processo e as instâncias envolvidas, e apresentados depois da análise, antes de qualquer compromisso.',
+  },
+];
+
+const metaTitle = 'Advogado de Trânsito: multa, suspensão e cassação da CNH | Mendonça & Ferreira Advocacia';
+const metaDesc = 'Defesa em multas de trânsito, processo de suspensão e cassação da CNH, Lei Seca e recusa ao bafômetro. Análise das notificações e dos prazos pelo WhatsApp. Dr. Mailson Mendonça Ferreira, OAB/SP 355.869.';
+---
+
+<Layout title={metaTitle} description={metaDesc} areaWaMsg={WA_GERAL} loader={false}>
+
+  <!-- 1. HERO -->
+  <section class="th">
+    <div class="th__bg"></div>
+    <div class="container th__wrap">
+      <span class="th__human">Multa, pontos, suspensão e Lei Seca</span>
+      <h1 class="th__title">
+        Chegou uma notificação de trânsito?<br>
+        <em>O prazo começou a correr.</em>
+      </h1>
+      <p class="th__sub">
+        Toda multa e todo processo de suspensão têm data-limite para defesa. Envie a notificação pelo
+        WhatsApp e entenda o que ela significa, qual é o seu prazo e o que dá para fazer antes de pagar ou de perder a CNH.
+      </p>
+      <div class="th__actions">
+        <a href={wa(WA_GERAL)} class="btn btn-filled" target="_blank" rel="noopener">
+          <span>Enviar minha notificação</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`tel:${TEL}`} class="btn"><span>Ligar: {TEL_LABEL}</span></a>
+      </div>
+      <p class="th__oab">Dr. Mailson Mendonça Ferreira, OAB/SP 355.869</p>
+    </div>
+  </section>
+
+  <!-- 2. PORTAS -->
+  <section class="situacao" id="situacao">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="gold-line"></span>
+        <span class="label">Qual é a sua situação</span>
+        <h2 class="sec-title">O que chegou <em>para você?</em></h2>
+      </div>
+      <div class="portas">
+        {portas.map((p, i) => (
+          <div class={`porta reveal reveal-delay-${i + 1}`} id={p.id}>
+            <svg class="porta__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" set:html={p.icon}></svg>
+            <h3 class="porta__rotulo">{p.rotulo}</h3>
+            <p class="porta__detalhe">{p.detalhe}</p>
+            <a href={wa(p.msg)} class="btn porta__cta" target="_blank" rel="noopener">
+              <span>{p.cta}</span>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. O CAMINHO -->
+  <section class="relogio" id="caminho">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="gold-line"></span>
+        <span class="label">A ordem em que as coisas acontecem</span>
+        <h2 class="sec-title">O caminho de uma multa <em>até a suspensão</em></h2>
+      </div>
+      <div class="linha">
+        {caminho.map((r, i) => (
+          <div class={`linha__item reveal reveal-delay-${i + 1}`}>
+            <span class="linha__dot"></span>
+            <h3 class="linha__marco">{r.marco}</h3>
+            <p class="linha__texto">{r.texto}</p>
+          </div>
+        ))}
+      </div>
+      <p class="relogio__fecho reveal">
+        <strong>Cada fase tem o seu prazo, e ele está impresso na notificação.</strong> Quem espera a
+        carta seguinte para agir costuma descobrir que a melhor chance de defesa já passou.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. O QUE VERIFICAMOS -->
+  <section class="frentes" id="verificamos">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="gold-line"></span>
+        <span class="label">A análise</span>
+        <h2 class="sec-title">O que o escritório confere <em>no seu processo</em></h2>
+      </div>
+      <div class="frentes__grid">
+        {verificamos.map((f, i) => (
+          <div class="frente reveal">
+            <span class="frente__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="frente__termo">{f.termo}</h3>
+            <p class="frente__traducao">{f.traducao}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. COMO FUNCIONA -->
+  <section class="process">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="gold-line"></span>
+        <span class="label">Como conduzimos</span>
+        <h2 class="sec-title">Do envio da notificação <em>ao recurso protocolado</em></h2>
+      </div>
+      <div class="process__steps">
+        <div class="process__step reveal">
+          <div class="process__step-dot" data-step="0">I</div>
+          <h3 class="process__step-title">Você envia os documentos</h3>
+          <p class="process__step-text">Foto das notificações e o extrato de pontos da CNH, pelo WhatsApp.</p>
+        </div>
+        <div class="process__step reveal reveal-delay-1">
+          <div class="process__step-dot" data-step="1">II</div>
+          <h3 class="process__step-title">Conferimos prazos e vícios</h3>
+          <p class="process__step-text">Datas, pontuação, notificação, equipamento e o auto de infração, item por item.</p>
+        </div>
+        <div class="process__step reveal reveal-delay-2">
+          <div class="process__step-dot" data-step="2">III</div>
+          <h3 class="process__step-title">Você recebe o cenário</h3>
+          <p class="process__step-text">O que dá para alegar, em qual instância e com que chance real. Com franqueza, inclusive quando a defesa é difícil.</p>
+        </div>
+        <div class="process__step reveal reveal-delay-3">
+          <div class="process__step-dot" data-step="3">IV</div>
+          <h3 class="process__step-title">Defesa e recursos</h3>
+          <p class="process__step-text">O escritório protocola as peças e acompanha o processo no Detran como seu procurador, até a decisão final.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. QUEM CONDUZ -->
+  <section class="quem">
+    <div class="container quem__grid">
+      <div class="quem__frame reveal-left">
+        <img class="quem__img" src="/images/advogado.jpg" alt="Dr. Mailson Mendonça Ferreira" />
+      </div>
+      <div class="quem__meta reveal-right">
+        <span class="gold-line"></span>
+        <span class="label">Quem conduz o caso</span>
+        <h2 class="quem__nome">Dr. Mailson Mendonça Ferreira</h2>
+        <p class="quem__oab">OAB/SP 355.869</p>
+        <p class="quem__texto">
+          Advogado com atuação em direito de trânsito nas esferas administrativa e judicial: defesa
+          de autuação, recursos à JARI e ao CETRAN, processos de suspensão e cassação da CNH e
+          crimes de trânsito.
+        </p>
+        <p class="quem__texto">
+          Escritório em Cotia, na Granja Viana, com atendimento a condutores de todo o estado de São Paulo
+          a distância.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="faq" id="duvidas">
+    <div class="container">
+      <div class="faq__grid">
+        <div>
+          <span class="gold-line reveal"></span>
+          <span class="label reveal">Antes da contratação</span>
+          <h2 class="faq__heading reveal reveal-delay-1">Perguntas que<br>chegam primeiro.<em> Respondemos.</em></h2>
+        </div>
+        <div class="faq__list reveal">
+          {faq.map((item) => (
+            <div class="faq__item">
+              <div class="faq__question">
+                <span class="faq__q-text">{item.q}</span>
+                <svg class="faq__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+              <div class="faq__answer"><p class="faq__answer-text">{item.a}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. CTA FINAL -->
+  <section class="cta-section">
+    <div class="cta__corner cta__corner--tl"></div>
+    <div class="cta__corner cta__corner--tr"></div>
+    <div class="cta__corner cta__corner--bl"></div>
+    <div class="cta__corner cta__corner--br"></div>
+    <div class="container">
+      <span class="gold-line reveal"></span>
+      <span class="label reveal">Fale com o escritório</span>
+      <h2 class="cta__heading reveal reveal-delay-1">Antes de pagar ou de deixar o prazo passar,<br><em>entenda o seu processo.</em></h2>
+      <p class="cta__sub reveal reveal-delay-2">
+        Envie a notificação e o extrato de pontos. Você recebe o retorno com o prazo, as opções e o que depende de decisão sua.
+      </p>
+      <div class="cta__actions reveal reveal-delay-3">
+        <a href={wa(WA_GERAL)} class="btn btn-filled" target="_blank" rel="noopener">
+          <span>Falar com o escritório</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`tel:${TEL}`} class="btn"><span>Ligar: {TEL_LABEL}</span></a>
+      </div>
+      <p class="cta__disclaimer reveal">Dr. Mailson Mendonça Ferreira, OAB/SP 355.869.</p>
+    </div>
+  </section>
+
+  <style>
+    /* 1. HERO */
+    .th { position:relative; padding:12rem 0 5rem; overflow:hidden; border-bottom:1px solid var(--gold-border); background:var(--black); }
+    .th__bg { position:absolute; inset:0; background:
+      radial-gradient(ellipse 70% 60% at 15% 35%, rgba(201,168,76,0.12), transparent),
+      repeating-linear-gradient(90deg, transparent 0 46%, rgba(201,168,76,0.05) 46% 46.4%, transparent 46.4% 100%);
+    }
+    .th__bg::after { content:''; position:absolute; right:8%; top:0; bottom:0; width:2px; background:repeating-linear-gradient(to bottom, rgba(201,168,76,0.28) 0 38px, transparent 38px 76px); transform:skewX(-14deg); }
+    .th__wrap { position:relative; z-index:2; max-width:860px; }
+    .th__human { display:inline-block; font-size:0.72rem; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:1.6rem; padding-left:2.5rem; position:relative; animation:thUp 0.9s var(--ease) 0.2s both; }
+    .th__human::before { content:''; position:absolute; left:0; top:50%; width:32px; height:1px; background:var(--gold); }
+    .th__title { font-family:var(--font-display); font-size:clamp(2.3rem,5.2vw,4.4rem); font-weight:300; line-height:1.08; letter-spacing:-0.01em; margin-bottom:1.5rem; animation:thUp 0.9s var(--ease) 0.35s both; }
+    .th__title em { font-style:italic; color:var(--gold); }
+    .th__sub { font-size:1.08rem; color:var(--white-dim); max-width:640px; line-height:1.7; margin-bottom:2.5rem; animation:thUp 0.9s var(--ease) 0.5s both; }
+    .th__actions { display:flex; gap:1rem; flex-wrap:wrap; animation:thUp 0.9s var(--ease) 0.65s both; }
+    .th__oab { margin-top:2rem; font-size:0.78rem; letter-spacing:0.1em; color:var(--white-dim); animation:thUp 0.9s var(--ease) 0.8s both; }
+    @keyframes thUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+
+    /* 2. PORTAS */
+    .situacao { padding:6rem 0; background:var(--black); }
+    .portas { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5px; background:var(--gold-border); border:1.5px solid var(--gold-border); }
+    .porta { background:var(--dark); padding:2.75rem 2.25rem; display:flex; flex-direction:column; align-items:flex-start; gap:0.9rem; transition:background 0.4s var(--ease); }
+    .porta:hover { background:var(--dark-3); }
+    .porta__icon { width:40px; height:40px; color:var(--gold); opacity:0.9; }
+    .porta__rotulo { font-family:var(--font-display); font-size:1.42rem; font-weight:500; line-height:1.22; }
+    .porta__detalhe { font-size:0.9rem; color:var(--white-dim); line-height:1.7; flex-grow:1; }
+    .porta__cta { margin-top:0.5rem; padding:0.9rem 1.6rem; font-size:0.68rem; }
+
+    /* 3. CAMINHO */
+    .relogio { padding:7rem 0; background:var(--dark-2); position:relative; }
+    .relogio::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(to right,transparent,var(--gold),transparent); }
+    .linha { max-width:760px; margin:0 auto; position:relative; padding-left:2.5rem; }
+    .linha::before { content:''; position:absolute; left:7px; top:0.6rem; bottom:0.6rem; width:1px; background:var(--gold-border); }
+    .linha__item { position:relative; padding-bottom:2.75rem; }
+    .linha__item:last-child { padding-bottom:0; }
+    .linha__dot { position:absolute; left:-2.5rem; top:0.45rem; width:15px; height:15px; border:1px solid var(--gold); background:var(--dark-2); transform:rotate(45deg); }
+    .linha__marco { font-family:var(--font-display); font-size:1.35rem; font-weight:500; color:var(--gold); margin-bottom:0.5rem; }
+    .linha__texto { font-size:0.97rem; color:var(--white-dim); line-height:1.8; }
+    .relogio__fecho { max-width:760px; margin:3.5rem auto 0; padding:1.75rem 2rem; border:1px solid var(--gold-border); background:var(--dark); font-size:0.97rem; color:var(--white-dim); line-height:1.8; }
+    .relogio__fecho strong { color:var(--white); font-weight:500; }
+
+    /* 4. VERIFICAMOS */
+    .frentes { padding:7rem 0; background:var(--black); }
+    .frentes__grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5px; background:var(--gold-border); border:1.5px solid var(--gold-border); }
+    .frente { background:var(--dark); padding:2.5rem 2rem; position:relative; overflow:hidden; transition:background 0.4s var(--ease); }
+    .frente:hover { background:var(--dark-3); }
+    .frente__num { font-family:var(--font-display); font-size:0.95rem; font-style:italic; color:var(--gold); }
+    .frente__termo { font-family:var(--font-display); font-size:1.3rem; font-weight:500; line-height:1.25; margin:0.4rem 0 0.7rem; }
+    .frente__traducao { font-size:0.9rem; color:var(--white-dim); line-height:1.7; }
+
+    /* 6. QUEM CONDUZ */
+    .quem { padding:7rem 0; background:var(--dark-2); }
+    .quem__grid { display:grid; grid-template-columns:1fr 1.4fr; gap:4.5rem; align-items:center; }
+    .quem__frame { position:relative; }
+    .quem__frame::before { content:''; position:absolute; inset:-1rem -1rem 1rem 1rem; border:1px solid var(--gold-border); }
+    .quem__img { position:relative; z-index:1; width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top center; filter:grayscale(1) contrast(1.05) brightness(1.03) sepia(0.26) hue-rotate(-10deg); }
+    .quem__nome { font-family:var(--font-display); font-size:clamp(1.9rem,3.2vw,2.6rem); font-weight:400; line-height:1.15; margin-top:1rem; }
+    .quem__oab { font-size:0.8rem; letter-spacing:0.1em; color:var(--gold); margin-top:0.4rem; margin-bottom:1.5rem; }
+    .quem__texto { font-size:0.98rem; color:var(--white-dim); line-height:1.85; margin-bottom:1.2rem; }
+
+    /* RESPONSIVO */
+    @media (max-width:1024px) {
+      .portas { grid-template-columns:1fr; }
+      .frentes__grid { grid-template-columns:repeat(2,1fr); }
+      .quem__grid { grid-template-columns:1fr; gap:3rem; }
+      .quem__frame { max-width:340px; }
+    }
+    @media (max-width:768px) {
+      .th { padding:7.5rem 0 3.5rem; }
+      .th__bg::after { display:none; }
+      .th__human { margin-bottom:1.1rem; }
+      .th__title { font-size:2.05rem; margin-bottom:1.1rem; }
+      .th__sub { font-size:1rem; margin-bottom:1.8rem; }
+      .th__oab { margin-top:1.5rem; }
+      .th__actions { flex-direction:column; align-items:stretch; }
+      .th__actions .btn { justify-content:center; }
+      .situacao { padding:4.5rem 0; }
+      .frentes__grid { grid-template-columns:1fr; }
+      .relogio__fecho { padding:1.5rem 1.25rem; }
+    }
+  </style>
+</Layout>
