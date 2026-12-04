@@ -3,7 +3,7 @@
 // Identidade: preto/ouro, serifada Cormorant Garamond + Jost. Régua OAB.
 const {
   title = 'Mendonça & Ferreira Advocacia',
-  description = 'Escritório de advocacia com atuação em direito previdenciário, trabalhista, cível, empresarial e criminal. Atendimento próximo, do primeiro contato à decisão final.',
+  description = 'Escritório de advocacia na Granja Viana, Cotia/SP, com atuação em direito criminal, direito de trânsito, previdenciário, trabalhista, cível e empresarial. Atendimento presencial e online.',
   areaWaMsg,
   // A /criminal/ é destino de anúncio de urgência: a pessoa chega do Google
   // e não pode levar 1,2s de tela preta antes de ler a promessa.
@@ -16,13 +16,19 @@ const waMsg = encodeURIComponent(areaWaMsg || 'Olá, vim pelo site da Mendonça 
 const waLink = `https://api.whatsapp.com/send?phone=${WA}&text=${waMsg}`;
 
 const areas = [
+  { slug: 'criminal',       nome: 'Direito Criminal' },
+  { slug: 'transito',       nome: 'Direito de Trânsito' },
   { slug: 'previdenciario', nome: 'Direito Previdenciário' },
   { slug: 'trabalho',       nome: 'Direito do Trabalho' },
   { slug: 'civil',          nome: 'Direito Civil' },
   { slug: 'empresarial',    nome: 'Direito Empresarial' },
-  { slug: 'criminal',       nome: 'Direito Criminal' },
-  { slug: 'transito',       nome: 'Direito de Trânsito' },
 ];
+
+// Dados oficiais do escritório (iguais ao Perfil da Empresa no Google).
+const ENDERECO = 'Rod. Raposo Tavares, km 22, Open Mall The Square, Sala 104, Bloco C, Granja Viana, Cotia/SP, CEP 06709-015';
+const EMAIL = 'mailson@mendoncaferreiraadv.com.br';
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Mendonça & Ferreira Advocacia, Open Mall The Square, Rod. Raposo Tavares km 22, Granja Viana, Cotia SP');
+const INSTAGRAM = 'https://www.instagram.com/mf_advocaciaoficial/';
 ---
 
 <!doctype html>
@@ -191,7 +197,7 @@ const areas = [
     /* FOOTER */
     .footer { background:var(--black); border-top:1px solid var(--gold-border); padding:5rem 0 2.5rem; position:relative; overflow:hidden; }
     .footer__watermark { position:absolute; bottom:-1rem; right:2rem; font-family:var(--font-display); font-size:12rem; font-weight:700; color:rgba(245,240,232,0.03); line-height:1; pointer-events:none; letter-spacing:-0.05em; }
-    .footer__grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:4rem; margin-bottom:4rem; position:relative; }
+    .footer__grid { display:grid; grid-template-columns:1.6fr 1fr 1fr 1.4fr; gap:4rem; margin-bottom:4rem; position:relative; }
     .footer__brand-mf { font-family:var(--font-display); font-size:3rem; font-weight:600; color:var(--gold); line-height:1; margin-bottom:0.25rem; }
     .footer__brand-name { font-family:var(--font-display); font-size:0.8rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--white-dim); margin-bottom:1.5rem; }
     .footer__brand-text { font-size:0.88rem; color:var(--white-dim); line-height:1.75; max-width:320px; margin-bottom:1.5rem; }
@@ -201,6 +207,9 @@ const areas = [
     .footer__links a:hover { color:var(--gold); padding-left:0.5rem; }
     .footer__contact-item { display:flex; gap:0.75rem; align-items:flex-start; font-size:0.85rem; color:var(--white-dim); margin-bottom:0.85rem; }
     .footer__contact-item svg { flex-shrink:0; margin-top:2px; color:var(--gold); }
+    .footer__contact-item a { transition:color 0.3s; }
+    .footer__contact-item a:hover { color:var(--gold); }
+    .footer__maps { display:inline-block; margin-top:0.35rem; color:var(--gold); font-size:0.7rem; letter-spacing:0.16em; text-transform:uppercase; }
     .footer__bottom { border-top:1px solid var(--gold-border); padding-top:2rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; font-size:0.75rem; color:var(--white-dim); opacity:0.6; position:relative; flex-wrap:wrap; }
 
     /* WHATSAPP FLOAT */
@@ -290,6 +299,7 @@ const areas = [
       }
     }, true);
   </script>
+  <slot name="head" />
 </head>
 
 <body>
@@ -352,7 +362,7 @@ const areas = [
         <div>
           <div class="footer__brand-mf">MF</div>
           <div class="footer__brand-name">Mendonça &amp; Ferreira Advocacia</div>
-          <p class="footer__brand-text">Um escritório, especialistas dedicados. Atuação em direito previdenciário, trabalhista, cível, empresarial e criminal — com atendimento próximo e linguagem clara.</p>
+          <p class="footer__brand-text">Defesa criminal e direito de trânsito, com atuação também nas áreas previdenciária, trabalhista, cível e empresarial. Atendimento próximo e linguagem clara, presencial na Granja Viana e online para todo o Brasil.</p>
         </div>
         <div>
           <div class="footer__col-title">Áreas de Atuação</div>
@@ -373,11 +383,23 @@ const areas = [
           <div class="footer__col-title">Contato</div>
           <div class="footer__contact-item">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            +55 (11) 95354-5061
+            <a href="tel:+5511953545061">(11) 95354-5061</a>
           </div>
           <div class="footer__contact-item">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            contato@mendoncaferreiraadv.com.br
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </div>
+          <div class="footer__contact-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>{ENDERECO}<br><a href={MAPS_URL} target="_blank" rel="noopener" class="footer__maps">Como chegar</a></span>
+          </div>
+          <div class="footer__contact-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Seg a sex, das 8h às 18h
+          </div>
+          <div class="footer__contact-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+            <a href={INSTAGRAM} target="_blank" rel="noopener">@mf_advocaciaoficial</a>
           </div>
         </div>
       </div>
